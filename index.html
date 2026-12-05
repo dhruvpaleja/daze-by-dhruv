@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Daze: place messages anywhere</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Daze is a chat app where you can drag messages anywhere, pick your fonts, draw and send video, audio and gifs. On iPhone, iPad and Android.">
+<meta property="og:title" content="Daze: place messages anywhere">
+<meta property="og:image" content="https://dhruvpaleja.github.io/daze-by-dhruv/og.jpg">
+<link rel="icon" href="a/icon.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Chewy&family=Courier+Prime:wght@700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Circular Medium";src:url(https://daze.chat/sky/onboard/CircularXXTT-Medium.woff2) format("woff2");font-display:swap}
+:root{--top:#3d63d1;--mid:#99bffa;--haze:#b3cffa;--deep:#17345c;--cloud:#f7f9ff;--ink:#14244d}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Circular Medium","Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--cloud);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px var(--top)}
+
+/* ---------- sky hero / live canvas ---------- */
+.sky{position:relative;height:100svh;min-height:640px;overflow:hidden;touch-action:none;user-select:none;
+ background:radial-gradient(120% 70% at 50% 108%,#fff 0 34%,transparent 62%),linear-gradient(180deg,var(--top) 0%,#6f8fe6 30%,var(--mid) 58%,var(--haze) 78%,#e9f0ff 100%)}
+.cl{position:absolute;pointer-events:none;background:url(a/daze-cloud.png) center/contain no-repeat;filter:drop-shadow(0 18px 30px rgba(23,52,92,.18));opacity:.95}
+.puff{position:absolute;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 50% 40%,#fff 0 45%,rgba(255,255,255,.75) 60%,rgba(255,255,255,0) 72%);filter:blur(2px)}
+.spark{position:absolute;width:18px;height:18px;pointer-events:none;background:radial-gradient(circle,#fff 0 18%,transparent 22%),linear-gradient(90deg,transparent 46%,#fff 50%,transparent 54%),linear-gradient(0deg,transparent 46%,#fff 50%,transparent 54%);filter:drop-shadow(0 0 6px #fff)}
+.mark{position:absolute;left:28px;top:24px;display:flex;align-items:center;gap:10px;z-index:5;font-size:20px;color:#fff;text-decoration:none;text-shadow:0 1px 8px rgba(24,40,96,.35)}
+.mark img{width:34px;height:34px;border-radius:9px;box-shadow:0 6px 14px -4px rgba(16,28,72,.45)}
+.top-links{position:absolute;right:24px;top:22px;z-index:5;display:flex;gap:8px}
+.chip{font:15px "Circular Medium",sans-serif;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-shadow:0 1px 8px rgba(24,40,96,.35);border-radius:999px;padding:9px 16px;text-decoration:none;cursor:pointer}
+.chip[aria-pressed=true]{background:#fff;color:var(--top);text-shadow:none}
+h1{position:absolute;left:0;right:0;top:13vh;margin:0;text-align:center;z-index:2;pointer-events:none;
+ font:400 clamp(54px,9.4vw,138px)/.92 Chewy,"Circular Medium",sans-serif;letter-spacing:1px;color:#fff;
+ -webkit-text-stroke:2px rgba(160,190,250,.55);
+ text-shadow:0 2px 0 #e4ecff,0 5px 0 #c9d8fb,0 9px 14px rgba(23,52,92,.28),0 0 40px rgba(255,255,255,.7)}
+.lede{position:absolute;left:0;right:0;top:calc(13vh + clamp(118px,18.6vw,272px));text-align:center;margin:0 auto;max-width:34ch;z-index:2;pointer-events:none;
+ font-size:clamp(17px,1.5vw,21px);line-height:1.4;color:#fff;text-shadow:0 1px 10px rgba(24,40,96,.45)}
+
+/* messages */
+.msg{position:absolute;z-index:3;cursor:grab;white-space:nowrap;transform-origin:center;touch-action:none;will-change:transform}
+.msg:active{cursor:grabbing}
+.msg.puffy{font:400 clamp(30px,3.6vw,52px)/1 Chewy,sans-serif;color:#fff;-webkit-text-stroke:1.5px #f59ac2;text-shadow:0 3px 0 #ffd3e6,0 6px 0 #f7a9cb,0 10px 18px rgba(120,20,70,.25)}
+.msg.type{font:700 clamp(20px,2vw,28px)/1.25 "Courier Prime",monospace;color:#fff;background:linear-gradient(#5a6478,#3b4252);padding:18px 26px 22px;border-radius:46% 54% 50% 50%/60% 60% 40% 40%;box-shadow:inset 0 6px 14px rgba(255,255,255,.18),0 16px 26px -10px rgba(10,18,40,.55);white-space:normal;max-width:300px;text-align:center}
+.msg.sign{font:400 clamp(30px,3.4vw,48px)/1 "Permanent Marker",sans-serif;color:#fff;background:#1d5c45;padding:10px 22px 12px;border:5px solid #f1efe6;border-radius:6px;box-shadow:0 14px 22px -10px rgba(10,30,20,.6)}
+.msg.sign::after{content:"";position:absolute;left:50%;top:100%;width:8px;height:44px;margin-left:-4px;background:linear-gradient(90deg,#8a6a45,#b48b5c,#8a6a45);z-index:-1}
+.msg.bubble{font:18px/1.35 "Circular Medium",sans-serif;color:var(--ink);background:rgba(255,255,255,.92);padding:12px 18px;border-radius:22px 22px 22px 6px;box-shadow:0 12px 22px -10px rgba(16,28,72,.45);white-space:normal;max-width:260px}
+.msg.glow{font:400 clamp(36px,4.2vw,62px)/1 Chewy,sans-serif;color:#fff;-webkit-text-stroke:1.5px #5b7ff0;text-shadow:0 0 10px #bcd3ff,0 0 26px #5b84ff,0 4px 0 #3d63d1}
+.msg.drop{animation:drop .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes drop{from{opacity:0;scale:.4}to{opacity:1;scale:1}}
+canvas#ink{position:absolute;inset:0;z-index:4;pointer-events:none}
+.sky.drawing canvas#ink{pointer-events:auto;cursor:crosshair}
+
+/* composer: mirrors the app's Aa bar */
+.dock .chip{background:rgba(20,36,90,.32);border-color:rgba(255,255,255,.3)}.dock .chip[aria-pressed=true]{background:#fff}
+.dock .btn{background:linear-gradient(rgba(20,36,90,.34),rgba(20,36,90,.5))}
+.dock{position:absolute;left:50%;bottom:max(28px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;width:min(960px,calc(100% - 32px));display:grid;gap:14px;justify-items:center}
+.bar{display:flex;align-items:center;gap:8px;width:min(560px,100%);padding:7px 7px 7px 18px;border-radius:999px;background:linear-gradient(rgba(20,36,90,.34),rgba(20,36,90,.46));border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);box-shadow:inset 0 1px 1px rgba(255,255,255,.4),0 12px 24px -12px rgba(16,28,72,.5)}
+.bar input{flex:1;min-width:0;border:0;background:transparent;font:18px "Circular Medium",sans-serif;color:#fff;outline:none}
+.bar input::placeholder{color:rgba(255,255,255,.85)}
+.ibtn{width:42px;height:42px;border-radius:50%;border:0;display:grid;place-items:center;cursor:pointer;background:rgba(255,255,255,.18);color:#fff}
+.ibtn[aria-pressed=true]{background:#fff;color:var(--top)}
+.send{background:#fff;color:var(--top)}
+.styles{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.dl{display:flex;gap:16px;justify-content:center;width:100%}
+.btn{color:#fff;backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);text-shadow:0 1px 8px rgba(24,40,96,.35);background:linear-gradient(rgba(0,0,0,.1),rgba(0,0,0,.19));border-radius:999px;display:flex;justify-content:center;align-items:center;gap:12px;width:min(300px,33.3vw - 24px);height:56px;font:18px "Circular Medium",sans-serif;text-decoration:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.28),inset 0 -12px 22px rgba(255,255,255,.07),0 10px 14px -6px rgba(16,28,72,.32);transition:transform .3s cubic-bezier(.3,.7,.3,1)}
+.btn:hover{transform:translateY(-2px)}
+.btn img{width:22px;height:22px}
+.hint{font-size:14px;color:rgba(255,255,255,.9);text-shadow:0 1px 8px rgba(24,40,96,.4);margin:0}
+
+/* ---------- feature bands, coloured like the App Store art ---------- */
+.band{position:relative;padding:110px 24px;overflow:hidden}
+.band .w{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:72px;align-items:center}
+.band.flip .w{grid-template-columns:minmax(0,1fr) minmax(0,420px)}
+.band.flip .art{order:2}
+.art img{width:100%;display:block;border-radius:34px;box-shadow:0 40px 70px -30px rgba(20,10,40,.6)}
+.band h2{font:400 clamp(44px,5.4vw,78px)/.95 Chewy,sans-serif;margin:0 0 20px;color:#fff;-webkit-text-stroke:1.5px rgba(255,255,255,.4);text-shadow:0 3px 0 rgba(255,255,255,.35),0 10px 22px rgba(30,10,60,.3)}
+.band p{font-size:20px;line-height:1.5;max-width:30ch;margin:0;color:#fff;opacity:.94}
+.band p+p{margin-top:14px}
+.pink{background:linear-gradient(180deg,#e9f0ff 0%,#d9b6e4 18%,#c983b9 60%,#b56aa8 100%)}
+.violet{background:linear-gradient(180deg,#b56aa8 0%,#8b5fc4 45%,#5a63d6 100%)}
+.ember{background:linear-gradient(180deg,#5a63d6 0%,#c7577f 40%,#e8663d 75%,#f39a4e 100%)}
+
+/* ipad */
+.ipad{background:linear-gradient(180deg,#f39a4e 0%,#f6c9a2 14%,#cfe0ff 40%,var(--mid) 100%);padding:120px 24px 130px;text-align:center;color:#fff}
+.ipad h2{font:400 clamp(48px,6vw,92px)/.95 Chewy,sans-serif;margin:0 0 18px;text-shadow:0 3px 0 #e4ecff,0 7px 0 #c9d8fb,0 12px 20px rgba(23,52,92,.3)}
+.ipad p{font-size:21px;line-height:1.45;max-width:34ch;margin:0 auto 46px;text-shadow:0 1px 10px rgba(24,40,96,.35)}
+.ipad figure{margin:0 auto;max-width:620px;transform:rotate(-2deg)}
+.ipad figure img{width:100%;display:block;border-radius:28px;border:12px solid #101425;box-shadow:0 50px 80px -30px rgba(16,28,72,.6)}
+
+/* get it */
+.get{background:linear-gradient(180deg,var(--mid),var(--top));padding:100px 24px 90px;text-align:center;color:#fff}
+.get h2{font:400 clamp(44px,5vw,72px)/1 Chewy,sans-serif;margin:0 0 30px;text-shadow:0 3px 0 rgba(255,255,255,.3),0 10px 20px rgba(16,28,72,.35)}
+.get .dl{flex-wrap:wrap}
+.get .row{display:flex;gap:10px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+
+/* before / after + credit */
+.why{background:var(--cloud);padding:70px 24px 40px}
+.why .w{max-width:980px;margin:0 auto;display:grid;grid-template-columns:auto auto 1fr;gap:28px;align-items:center}
+.why figure{margin:0;text-align:center;font-size:14px;color:#55618a}
+.why figure img{width:180px;display:block;border-radius:22px;margin-bottom:10px;box-shadow:0 18px 30px -16px rgba(16,28,72,.45)}
+.why h3{font-size:24px;margin:0 0 10px;color:var(--ink)}
+.why p{margin:0;font-size:17px;line-height:1.55;color:#3b4870;max-width:48ch}
+footer{background:var(--cloud);padding:20px 24px 40px;text-align:center;font-size:13px;color:#6b7699}
+@media(max-width:860px){
+ .band .w,.band.flip .w{grid-template-columns:1fr;gap:40px}.band.flip .art{order:0}.art{max-width:380px;margin:0 auto}
+ .band{padding:80px 22px}.band h2,.band p{text-align:center;margin-left:auto;margin-right:auto}
+ .why .w{grid-template-columns:1fr 1fr}.why .txt{grid-column:1/-1}
+ .why figure img{width:100%}
+}
+@media(max-width:640px){
+ .mark span{display:none}.top-links .chip:not(.keep){display:none}
+ h1{top:11vh}.lede{top:calc(11vh + 118px);padding:0 22px}
+ .dl{flex-direction:column;align-items:center;gap:10px}.btn{width:min(320px,100%);height:50px}
+ .sky .dl .btn:not(:first-child){display:none}
+}
+@media(prefers-reduced-motion:reduce){.msg.drop{animation:none}.btn{transition:none}html{scroll-behavior:auto}}
+</style></head><body>
+
+<section class="sky" id="sky" aria-label="Try Daze: type a message and drag it anywhere">
+ <a class="mark" href="#sky"><img src="a/icon.jpg" alt=""><span>Daze</span></a>
+ <nav class="top-links"><a class="chip" href="#ipad">iPad</a><a class="chip" href="https://discord.gg/VqQEWvx4y8">Discord</a><a class="chip keep" href="#get">Get Daze</a></nav>
+ <h1>Place messages<br>anywhere.</h1>
+ <p class="lede">Daze is a chat app with no rows. Type, then drag what you said anywhere on the screen. Try it here.</p>
+ <canvas id="ink"></canvas>
+ <div class="dock">
+  <div class="styles" role="group" aria-label="Message style">
+   <button class="chip" data-s="puffy" aria-pressed="true">Puffy</button><button class="chip" data-s="type" aria-pressed="false">Storm cloud</button><button class="chip" data-s="sign" aria-pressed="false">Sign</button><button class="chip" data-s="glow" aria-pressed="false">Glow</button><button class="chip" data-s="bubble" aria-pressed="false">Plain</button>
+  </div>
+  <form class="bar" id="bar">
+   <input id="txt" maxlength="40" placeholder="Aa" aria-label="Type a message" autocomplete="off">
+   <button type="button" class="ibtn" id="pen" aria-pressed="false" aria-label="Draw"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 21c3-1 5-4 8-4s3 3 6 2 3-5 4-7"/><path d="M14 4l6 6"/></svg></button>
+   <button class="ibtn send" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 11.5 20 4l-5 17-3.5-7.5L3 11.5z"/></svg></button>
+  </form>
+  <div class="dl">
+   <a class="btn" href="https://apps.apple.com/us/app/daze-freeform-chat/id6497405419"><img src="a/apple.svg" alt="">Download for iPhone</a>
+   <a class="btn" href="https://play.google.com/store/apps/details?id=com.marblemedia.dazechat"><img src="a/android.svg" alt="">Get it on Android</a>
+   <a class="btn" href="https://daze.chat/web/">Use Daze on the web</a>
+  </div>
+ </div>
+</section>
+
+<section class="band pink">
+ <div class="w"><div class="art"><img src="a/shot1.jpg" alt="A Daze group chat called Buddies: 'Pajama party tonight?' and a giant 'Yesssss' over a video"></div>
+  <div><h2>Friends and AI characters</h2><p>Group chats where a reply can be a giant "Yesssss" over a video, not another grey bubble.</p></div></div>
+</section>
+<section class="band violet flip">
+ <div class="w"><div class="art"><img src="a/shot2.jpg" alt="A Daze chat with Willem covered in Hi messages in different styles around a cat photo"></div>
+  <div><h2>Your fonts, your mess</h2><p>Pick a font, draw on top, drop in video, voice notes and gifs. Then put each one exactly where it belongs.</p></div></div>
+</section>
+<section class="band ember">
+ <div class="w"><div class="art"><img src="a/shot3.jpg" alt="A Daze chat with Lilly: 'I'm in love with you' in a storm cloud above toast on a floating island over lava"></div>
+  <div><h2>Show how you really feel</h2><p>Some messages need a storm cloud and a lake of lava. Daze lets you send that.</p></div></div>
+</section>
+
+<section class="ipad" id="ipad">
+ <h2>Now on iPad</h2>
+ <p>Your chats, side by side with the canvas, on the big screen.</p>
+ <figure><img src="a/ipad.jpg" alt="Daze on iPad: 'However you want' in cloud letters above a rainbow and a floating island"></figure>
+</section>
+
+<section class="get" id="get">
+ <h2>Get Daze</h2>
+ <div class="dl">
+  <a class="btn" href="https://apps.apple.com/us/app/daze-freeform-chat/id6497405419"><img src="a/apple.svg" alt="">iPhone and iPad</a>
+  <a class="btn" href="https://play.google.com/store/apps/details?id=com.marblemedia.dazechat"><img src="a/android.svg" alt="">Android</a>
+  <a class="btn" href="https://daze.chat/web/">On the web</a>
+ </div>
+ <div class="row"><a class="chip" href="https://discord.gg/VqQEWvx4y8"><img src="a/discord.svg" alt="" width="16" style="vertical-align:-3px;margin-right:6px">Join our Discord</a><a class="chip" href="https://daze.chat">Contact support</a></div>
+</section>
+
+<section class="why">
+ <div class="w">
+  <figure><img src="a/before390.jpg" alt="daze.chat today on a phone: clouds and three loading dots">daze.chat today, on a phone</figure>
+  <figure><img src="a/after390.jpg" alt="This version on a phone: headline, live chat canvas and download button">This version</figure>
+  <div class="txt"><h3>Why I rebuilt it</h3><p>Opened on a phone, daze.chat shows clouds and three loading dots while a 3D scene loads, and nowhere says what Daze is. This version keeps your sky and your type, says it in one line, and lets people try the core trick before they download. Same links, nothing else to change.</p></div>
+ </div>
+</section>
+<footer>Unsolicited concept by <a href="https://dhruvpaleja.vercel.app">Dhruv Paleja</a>, not affiliated with Daze or Marble Media. Screenshots, icon, cloud art and font belong to Daze.</footer>
+
+<script>
+const sky = document.getElementById('sky'), ink = document.getElementById('ink'), ctx = ink.getContext('2d');
+let style = 'puffy', z = 10;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// scenery: clouds and sparkles placed once
+(function scenery() {
+  const add = (cls, css) => { const d = document.createElement('div'); d.className = cls; Object.assign(d.style, css); sky.prepend(d); return d; };
+  [[-10, 78, 50], [62, 76, 52], [20, 86, 44], [44, 90, 60]].forEach(([l, t, w]) =>
+    add('puff', { left: l + '%', top: t + '%', width: w + 'vw', height: w * .55 + 'vw' }));
+  [[12, 30, 9], [82, 40, 11], [70, 70, 7], [30, 60, 6]].forEach(([l, t, w]) => add('cl', { left: l + '%', top: t + '%', width: w + 'vw', height: w + 'vw' }));
+  [[20, 9], [44, 6], [86, 12], [8, 48], [92, 58], [60, 34]].forEach(([l, t]) => add('spark', { left: l + '%', top: t + '%' }));
+})();
+function place(el, x, y, rot) { el.dataset.x = x; el.dataset.y = y; el.dataset.r = rot; el.style.transform = `translate(${x}px,${y}px) rotate(${rot}deg)`; }
+function makeMsg(text, s, x, y, rot, anim) {
+  const el = document.createElement('div'); el.className = 'msg ' + s + (anim && !reduce ? ' drop' : ''); el.textContent = text;
+  el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Message: ' + text); el.style.zIndex = ++z;
+  sky.insertBefore(el, ink); place(el, x, y, rot); drag(el); return el;
+}
+function drag(el) {
+  let sx, sy, ox, oy;
+  el.addEventListener('pointerdown', e => { if (sky.classList.contains('drawing')) return; e.preventDefault(); el.setPointerCapture(e.pointerId); el.style.zIndex = ++z;
+    sx = e.clientX; sy = e.clientY; ox = +el.dataset.x; oy = +el.dataset.y; });
+  el.addEventListener('pointermove', e => { if (!el.hasPointerCapture(e.pointerId)) return; place(el, ox + e.clientX - sx, oy + e.clientY - sy, +el.dataset.r); });
+}
+function seed() {
+  const W = sky.clientWidth, H = sky.clientHeight, m = W < 640;
+  const s = [['Hi', 'sign', .10, .42, -6], ['Pajama party tonight?', 'puffy', .56, .55, 4], ['Yesssss', 'glow', .78, .40, -8], ['drag me anywhere', 'type', .14, .60, 4], ['wait this is the whole app?', 'bubble', .36, .66, -3]];
+  s.forEach(([t, c, fx, fy, r], i) => { if (m && i > 2) return;
+    const x = m ? [.06, .30, .46][i] * W : fx * W, y = m ? [.50, .62, .43][i] * H : fy * H; makeMsg(t, c, x, y, r); });
+}
+seed();
+document.querySelectorAll('.styles .chip').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.styles .chip').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); style = b.dataset.s; document.getElementById('txt').focus(); });
+document.getElementById('bar').addEventListener('submit', e => {
+  e.preventDefault(); const i = document.getElementById('txt'); const t = i.value.trim(); if (!t) { i.focus(); return; }
+  const W = sky.clientWidth, H = sky.clientHeight;
+  const x = W * (.12 + Math.random() * .5), y = H * (.38 + Math.random() * .2);
+  makeMsg(t, style, x, y, Math.round(Math.random() * 14 - 7), true); i.value = '';
+});
+// draw mode
+function size() { const r = window.devicePixelRatio || 1; ink.width = sky.clientWidth * r; ink.height = sky.clientHeight * r; ctx.scale(r, r); ctx.lineCap = ctx.lineJoin = 'round'; }
+size(); addEventListener('resize', size);
+const pen = document.getElementById('pen'); let drawing = false;
+pen.onclick = () => { const on = pen.getAttribute('aria-pressed') !== 'true'; pen.setAttribute('aria-pressed', on); sky.classList.toggle('drawing', on); };
+ink.addEventListener('pointerdown', e => { drawing = true; ink.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.moveTo(e.offsetX, e.offsetY); });
+ink.addEventListener('pointermove', e => { if (!drawing) return; ctx.strokeStyle = '#fff'; ctx.lineWidth = 7; ctx.shadowColor = '#7fa6ff'; ctx.shadowBlur = 12; ctx.lineTo(e.offsetX, e.offsetY); ctx.stroke(); });
+ink.addEventListener('pointerup', () => drawing = false);
+</script>
+</body></html>

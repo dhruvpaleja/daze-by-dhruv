@@ -71,7 +71,7 @@ function Nav() {
   }, []);
   return (
     <motion.header initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease }}
-      className={`fixed inset-x-0 top-0 z-50 transition-[background,box-shadow] duration-500 ${scrolled ? "bg-top/75 shadow-[0_10px_30px_-18px_rgba(16,28,72,.6)] backdrop-blur-xl" : ""}`}>
+      className={`fixed inset-x-0 top-7 z-50 transition-[background,box-shadow] duration-500 ${scrolled ? "bg-top/75 shadow-[0_10px_30px_-18px_rgba(16,28,72,.6)] backdrop-blur-xl" : ""}`}>
       <div className="mx-auto flex h-16 max-w-[1320px] items-center gap-3 px-5 sm:h-[72px] sm:px-10">
         <a href="#top" className="sky-text flex items-center gap-2.5 text-[20px] font-bold tracking-[-0.03em] text-white">
           <img src="a/icon.jpg" alt="" className="h-[34px] w-[34px] rounded-[10px] shadow-[0_6px_14px_-4px_rgba(16,28,72,.45)]" />Daze
@@ -395,10 +395,19 @@ function Why() {
   );
 }
 
+function ConceptStrip() {
+  return (
+    <div className="fixed inset-x-0 top-0 z-[60] flex h-7 items-center justify-center gap-1.5 border-b border-white/10 bg-[#0b0b0c] px-3 text-center text-[12px] leading-none text-white/80" style={{ fontFamily: "system-ui, sans-serif" }}>
+      <span>Concept by <a href="https://dhruvpaleja.vercel.app" className="text-white underline underline-offset-2">Dhruv Paleja</a> &middot; not Daze&rsquo;s official site</span>
+    </div>
+  );
+}
+
 export default function App() {
   useSmoothScroll();
   return (
     <>
+      <ConceptStrip />
       <Nav />
       <main>
         <Hero />
